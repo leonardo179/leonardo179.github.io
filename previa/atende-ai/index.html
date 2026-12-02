@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atende.ai — Prévia do assistente com IA (RAG)</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--line:#e4e8f1;--txt:#18202f;--mut:#667085;--acc:#3b5bfd;--acc2:#eef2ff;--ok:#12b76a;--okbg:#ecfdf3;--warn:#f79009;--warnbg:#fffaeb;--bad:#f04438;--r:14px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14px/1.5 Inter,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+aside{background:#0f172a;color:#cbd5e1;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;padding:4px 10px 18px}
+.logo b{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3b5bfd,#22c3ee);display:grid;place-items:center;font-size:15px}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#cbd5e1;background:none;border:0;text-align:left;width:100%}
+.nav:hover{background:#1e293b}.nav.on{background:#1e293b;color:#fff}.nav .n{margin-left:auto;background:#334155;color:#fff;border-radius:99px;font-size:11px;padding:0 7px}
+.nav svg{width:17px;height:17px;flex:none}
+.side-foot{margin-top:auto;font-size:12px;color:#64748b;padding:10px}
+.main{overflow:auto;padding:22px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:20px;margin:0}.top p{margin:2px 0 0;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--okbg);color:#027a48;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start}
+@media(max-width:1150px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:15px;margin:0 0 4px}.card .sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpi span{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:24px;margin-top:2px}.kpi em{font-style:normal;font-size:12px;color:var(--ok)}
+.drop{border:1.5px dashed #c7d0e3;border-radius:12px;padding:20px;text-align:center;color:var(--mut);transition:.15s;margin-bottom:14px}
+.drop.over{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.drop b{color:var(--txt)}.drop .row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-weight:600}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+input.t,textarea.t,select.t{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:#fff;color:var(--txt)}
+textarea.t{min-height:110px;resize:vertical}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-weight:500;font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ft{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;font-size:10px;font-weight:700;color:#fff;margin-right:10px;vertical-align:middle}
+.st{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px}.st.ok{background:var(--okbg);color:#027a48}.st.w{background:var(--warnbg);color:#b54708}
+.bar{height:4px;background:#eef1f6;border-radius:4px;overflow:hidden;margin-top:6px;width:140px}.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.x{border:0;background:none;color:#98a2b3;font-size:18px;line-height:1}
+.tab{display:none}.tab.on{display:block}
+.conv{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.conv:last-child{border:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.conv .q{font-weight:600}.conv .a{color:var(--mut);font-size:13px}.meta{font-size:12px;color:#98a2b3}
+code.blk{display:block;background:#0f172a;color:#c7d2fe;padding:14px;border-radius:10px;font:12.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.lbl{display:block;font-weight:600;margin:14px 0 6px}.hint{color:var(--mut);font-size:12px;margin-top:4px}
+.range{display:flex;align-items:center;gap:10px}.range input{flex:1}
+/* site + widget */
+.site{position:relative;height:640px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff}
+.site .hdr{height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid #eef0f5;font-weight:700}
+.site .hdr span{font-weight:400;color:#98a2b3;font-size:12px}
+.site .hero{padding:20px 16px;color:#98a2b3}.site .hero div{height:10px;background:#f0f2f7;border-radius:5px;margin:8px 0}
+.w{position:absolute;right:14px;bottom:14px;width:calc(100% - 28px);height:540px;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(16,24,40,.22);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transition:.2s}
+.w.min{transform:scale(0);opacity:0}
+.wh{padding:14px 16px;background:linear-gradient(135deg,var(--acc),#6d5dfc);color:#fff;display:flex;align-items:center;gap:10px}
+.wh .ava{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700}
+.wh small{display:block;opacity:.85;font-size:12px}.wh button{margin-left:auto;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:8px;width:28px;height:28px}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.m{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:#fff;border:1px solid #e7eaf0;border-bottom-left-radius:4px}
+.cites{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.cite{border:1px solid #dbe3ff;background:var(--acc2);color:#2f47d6;border-radius:7px;font-size:12px;padding:2px 8px}
+.fb{display:flex;gap:6px;margin-top:6px}.fb button{border:1px solid #e4e8f1;background:#fff;border-radius:7px;font-size:12px;padding:1px 7px;color:#667085}.fb button.on{background:var(--okbg);border-color:#abefc6;color:#027a48}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#98a2b3;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes d{50%{opacity:.3;transform:translateY(-2px)}}
+.handoff{margin-top:8px}.handoff button{border:0;background:#0f172a;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#f8fafc;border-top:1px solid #eef0f5}
+.sug button{flex:none;border:1px solid #dbe3ff;background:#fff;color:#2f47d6;border-radius:99px;padding:5px 11px;font-size:12px}
+.wf{display:flex;gap:8px;padding:10px;border-top:1px solid #eef0f5}.wf input{flex:1;border:1px solid #e4e8f1;border-radius:11px;padding:10px 12px;font:inherit;outline:none}
+.wf input:focus{border-color:var(--acc)}.wf button{border:0;background:var(--acc);color:#fff;border-radius:11px;width:42px}
+.pw{font-size:11px;color:#98a2b3;text-align:center;padding:0 0 8px}
+.fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),#6d5dfc);color:#fff;font-size:24px;box-shadow:0 10px 30px rgba(59,91,253,.4)}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;place-items:center;z-index:9}.mod.on{display:grid}
+.mod .box{background:#fff;border-radius:16px;max-width:520px;width:92%;padding:20px}
+.mod mark{background:#fff3c4;padding:0 2px;border-radius:3px}
+.mod .src{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;line-height:1.7}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;transition:.25s;z-index:10}.toast.on{transform:translateX(-50%)}
+.banner{background:var(--acc2);border:1px solid #dbe3ff;color:#2f47d6;border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo"><b>A</b>Atende.ai</div>
+<button class="nav on" data-t="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Visão geral</button>
+<button class="nav" data-t="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Base de conhecimento<span class="n" id="nDocs">0</span></button>
+<button class="nav" data-t="convs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Conversas<span class="n" id="nConv">0</span></button>
+<button class="nav" data-t="sem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Sem resposta<span class="n" id="nSem">0</span></button>
+<button class="nav" data-t="cfg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Assistente e widget</button>
+<div class="side-foot">Prévia do projeto · dados de exemplo<br>Backend final: FastAPI + pgvector + Claude/OpenAI</div>
+</aside>
+
+<div class="main">
+<div class="top"><div><h1 id="ttl">Visão geral</h1><p id="sbt">Como o seu assistente está respondendo hoje</p></div><span class="pill"><i></i>Assistente online</span></div>
+
+<div class="banner">Teste no chat ao lado: pergunte sobre trocas, entregas, pagamentos ou garantia. Depois arraste um arquivo .txt na Base de conhecimento e pergunte sobre ele: o assistente passa a responder na hora.</div>
+
+<div class="grid">
+<div>
+<!-- PAINEL -->
+<section class="tab on" id="t-painel">
+<div class="kpis">
+<div class="kpi"><span>Perguntas</span><b id="kQ">0</b><em>nesta sessão</em></div>
+<div class="kpi"><span>Respondidas com fonte</span><b id="kR">—</b><em>sem inventar</em></div>
+<div class="kpi"><span>Avaliação 👍</span><b id="kF">—</b><em>dos usuários</em></div>
+<div class="kpi"><span>Trechos indexados</span><b id="kC">0</b><em id="kD">0 documentos</em></div>
+</div>
+<div class="card"><h2>Últimas conversas</h2><p class="sub">Cada usuário tem seu histórico. Clique em "Conversas" para ver tudo.</p><div id="ultimas"></div></div>
+</section>
+<!-- DOCS -->
+<section class="tab" id="t-docs">
+<div class="card">
+<h2>Base de conhecimento</h2><p class="sub">O assistente só responde com o que está aqui. Envie PDF, DOCX ou cole uma URL.</p>
+<div class="drop" id="drop"><b>Arraste arquivos aqui</b> ou<div class="row"><label class="btn">Escolher arquivo<input type="file" id="fi" accept=".txt,.md,.pdf,.docx" hidden multiple></label><input class="t" id="url" placeholder="https://seusite.com/pagina" style="max-width:260px"><button class="btn p" id="addUrl">Indexar URL</button></div><div class="hint">Nesta prévia, arquivos .txt são lidos de verdade. No projeto: PDF, DOCX e páginas web com divisão em trechos e embeddings.</div></div>
+<table><thead><tr><th>Documento</th><th>Trechos</th><th>Status</th><th></th></tr></thead><tbody id="tbDocs"></tbody></table>
+</div>
+</section>
+<!-- CONVERSAS -->
+<section class="tab" id="t-convs"><div class="card"><h2>Histórico de conversas</h2><p class="sub">Por usuário, com a fonte usada em cada resposta e a avaliação.</p><div id="convs"></div></div></section>
+<!-- SEM RESPOSTA -->
+<section class="tab" id="t-sem"><div class="card"><h2>Perguntas sem resposta</h2><p class="sub">O que os clientes perguntaram e não está nos documentos. É a lista do que adicionar na base.</p><div id="sem"></div></div></section>
+<!-- CONFIG -->
+<section class="tab" id="t-cfg"><div class="card">
+<h2>Assistente e widget</h2><p class="sub">Tudo configurável pelo painel, sem mexer no código.</p>
+<label class="lbl">Nome do assistente</label><input class="t" id="cfNome" value="Lia">
+<label class="lbl">Cor principal</label><input type="color" id="cfCor" value="#3b5bfd">
+<label class="lbl">Prompt do sistema</label><textarea class="t">Você é a assistente da Loja Exemplo. Responda apenas com base nos trechos fornecidos, em português, de forma curta e gentil. Sempre cite a fonte. Se a resposta não estiver nos documentos, diga que não encontrou e ofereça falar com um atendente.</textarea>
+<label class="lbl">Rigor das respostas</label><div class="range"><span class="hint">Mais flexível</span><input type="range" id="cfRig" min="0.8" max="2" step="0.1" value="1.2"><span class="hint">Só com fonte forte</span></div>
+<label class="lbl">Modelo</label><select class="t"><option>Claude (Anthropic)</option><option>GPT (OpenAI)</option></select>
+<label class="lbl">Instalar no seu site</label><code class="blk">&lt;script src="https://seu-dominio.com/widget.js"
+        data-assistente="loja-exemplo" async&gt;&lt;/script&gt;</code><div class="hint">Uma linha. Funciona em qualquer site: WordPress, Shopify, React, HTML puro.</div>
+</div></section>
+</div>
+
+<!-- SITE DO CLIENTE COM WIDGET -->
+<div>
+<div class="site">
+<div class="hdr">Loja Exemplo <span>site do cliente</span></div>
+<div class="hero"><div style="width:70%"></div><div style="width:90%"></div><div style="width:55%"></div></div>
+<div class="w" id="w">
+<div class="wh"><div class="ava" id="wAva">L</div><div><b id="wNome">Lia</b><small>Assistente virtual · responde na hora</small></div><button id="wMin" title="Minimizar">–</button></div>
+<div class="msgs" id="msgs"></div>
+<div class="sug" id="sug"></div>
+<form class="wf" id="f"><input id="q" placeholder="Escreva sua pergunta..." autocomplete="off"><button aria-label="Enviar">➤</button></form>
+<div class="pw">Respostas geradas por IA a partir dos documentos da empresa</div>
+</div>
+<button class="fab" id="fab" style="display:none">💬</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="mod" id="mod"><div class="box"><h2 style="margin:0" id="mTit"></h2><div class="hint" id="mSub"></div><div class="src" id="mSrc"></div><div style="text-align:right"><button class="btn" onclick="mod.classList.remove('on')">Fechar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CORES={PDF:"#f04438",DOCX:"#2e90fa",URL:"#12b76a",TXT:"#7a5af8"};
+let DOCS=[
+{nome:"Politica_de_Trocas.pdf",tipo:"PDF",texto:"Trocas e devoluções podem ser solicitadas em até 30 dias após o recebimento. O produto deve estar sem uso e na embalagem original. O reembolso é feito em até 7 dias úteis após a análise do produto devolvido. O frete da primeira troca é grátis."},
+{nome:"FAQ_Pagamentos.docx",tipo:"DOCX",texto:"Aceitamos cartão de crédito em até 10 vezes sem juros, Pix com 5% de desconto e boleto bancário. O boleto vence em 3 dias úteis. Pagamentos via Pix são aprovados na hora."},
+{nome:"lojaexemplo.com/entregas",tipo:"URL",texto:"O prazo de entrega para capitais é de 2 a 5 dias úteis e para o interior de 4 a 9 dias úteis. O código de rastreio é enviado por e-mail assim que o pedido é despachado. Entregamos em todo o Brasil."},
+{nome:"Garantia.pdf",tipo:"PDF",texto:"Todos os produtos têm garantia de 12 meses contra defeitos de fabricação. Para acionar a garantia envie fotos do defeito e a nota fiscal para suporte@lojaexemplo.com. A análise leva até 5 dias úteis."}];
+const STOP=new Set("a o e de da do das dos em para por com um uma os as no na nos nas que e qual quais como quando quanto onde meu minha se eu voces tem ter ser foi pode posso gostaria saber sobre isso".split(" "));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ");
+const toks=s=>norm(s).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/(oes|aes|s)$/,""));
+const SIN={devolv:"troca",devoluc:"troca",reembols:"troca",frete:"entrega",chega:"entrega",demora:"prazo",parcel:"cartao",juro:"cartao",defeito:"garantia",quebr:"garantia",rastre:"rastreio"};
+const exp=t=>t.flatMap(w=>{for(const k in SIN)if(w.startsWith(k))return[w,SIN[k]];return[w]});
+let CH=[],df={};
+function indexar(){CH=[];DOCS.forEach(d=>d.texto.split(/(?<=[.!?])\s+/).filter(Boolean).forEach(f=>CH.push({doc:d.nome,txt:f,t:exp(toks(f))})));df={};CH.forEach(c=>new Set(c.t).forEach(w=>df[w]=(df[w]||0)+1));render()}
+const idf=w=>Math.log(1+CH.length/(df[w]||.5));
+function buscar(q){const qt=exp(toks(q));if(!qt.length)return[];const foco=qt[qt.length-1],rig=+$("#cfRig").value;
+const r=CH.map(c=>({c,s:qt.reduce((a,w)=>a+(c.t.includes(w)?idf(w):0),0)+(c.t.includes(foco)?idf(foco)*.6:0)})).filter(x=>x.s>rig).sort((a,b)=>b.s-a.s);
+return r.filter(x=>x.s>=r[0]?.s*.8).slice(0,2)}
+// estado
+const USERS=[{n:"Marina S.",c:"#f79009"},{n:"Carlos R.",c:"#12b76a"}];
+let convs=[{u:USERS[0],q:"Posso parcelar no cartão?",a:"Aceitamos cartão de crédito em até 10 vezes sem juros...",src:"FAQ_Pagamentos.docx",fb:1,h:"09:12"},{u:USERS[1],q:"Qual o prazo da garantia?",a:"Todos os produtos têm garantia de 12 meses contra defeitos de fabricação.",src:"Garantia.pdf",fb:1,h:"10:47"}];
+let sem=[{q:"Vocês têm loja física?",h:"11:03",n:3}],nQ=0,nR=0,fbUp=2,fbTot=2;
+const VOCE={n:"Você (teste)",c:"#3b5bfd"};
+function render(){
+$("#nDocs").textContent=DOCS.length;$("#kC").textContent=CH.length;$("#kD").textContent=DOCS.length+" documentos";
+$("#tbDocs").innerHTML=DOCS.map((d,i)=>`<tr><td><span class="ft" style="background:${CORES[d.tipo]}">${d.tipo}</span><b>${d.nome}</b>${d.prog!=null&&d.prog<100?`<div class="bar"><i style="width:${d.prog}%"></i></div>`:""}</td><td>${d.prog!=null&&d.prog<100?"—":CH.filter(c=>c.doc===d.nome).length}</td><td>${d.prog!=null&&d.prog<100?'<span class="st w">Indexando…</span>':'<span class="st ok">Pronto</span>'}</td><td><button class="x" title="Remover" onclick="rem(${i})">×</button></td></tr>`).join("");
+$("#nConv").textContent=convs.length;$("#nSem").textContent=sem.length;
+$("#kQ").textContent=nQ;$("#kR").textContent=nQ?Math.round(nR/nQ*100)+"%":"—";$("#kF").textContent=fbTot?Math.round(fbUp/fbTot*100)+"%":"—";
+const item=c=>`<div class="conv"><div class="av" style="background:${c.u.c}">${c.u.n[0]}</div><div style="flex:1"><div class="q">${esc(c.q)}</div><div class="a">${esc(c.a.slice(0,140))}${c.a.length>140?"…":""}</div><div class="meta">${c.h} · ${c.u.n} · ${c.src?"fonte: "+c.src:"sem fonte → atendente"} ${c.fb===1?"· 👍":c.fb===-1?"· 👎":""}</div></div></div>`;
+$("#ultimas").innerHTML=convs.slice(-3).reverse().map(item).join("");$("#convs").innerHTML=convs.slice().reverse().map(item).join("");
+$("#sem").innerHTML=sem.length?sem.slice().reverse().map(s=>`<div class="conv"><div style="flex:1"><div class="q">${esc(s.q)}</div><div class="meta">${s.h} · perguntado ${s.n}x</div></div><button class="btn" onclick="go('docs')">Adicionar à base</button></div>`).join(""):'<p class="sub">Nenhuma por enquanto.</p>'}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+window.rem=i=>{const n=DOCS[i].nome;DOCS.splice(i,1);indexar();toast(`"${n}" removido da base`)};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+// abas
+const TT={painel:["Visão geral","Como o seu assistente está respondendo hoje"],docs:["Base de conhecimento","Documentos que o assistente usa para responder"],convs:["Conversas","Histórico por usuário"],sem:["Sem resposta","O que falta na sua base"],cfg:["Assistente e widget","Personalização e instalação"]};
+window.go=t=>{$$(".nav").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$$(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));$("#ttl").textContent=TT[t][0];$("#sbt").textContent=TT[t][1]};
+$$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.t));
+// upload
+function addDoc(nome,tipo,texto){const d={nome,tipo,texto,prog:0};DOCS.push(d);render();go("docs");
+const iv=setInterval(()=>{d.prog+=20;render();if(d.prog>=100){clearInterval(iv);delete d.prog;indexar();toast(`"${nome}" indexado: ${CH.filter(c=>c.doc===nome).length} trechos`)}},220)}
+function lerArquivos(fs){[...fs].forEach(f=>{const ext=f.name.split(".").pop().toUpperCase();if(ext==="TXT"||ext==="MD"){const r=new FileReader();r.onload=()=>addDoc(f.name,"TXT",r.result.slice(0,20000));r.readAsText(f)}else addDoc(f.name,ext==="DOCX"?"DOCX":"PDF","(conteúdo de exemplo) Documento enviado pelo administrador.")})}
+$("#fi").onchange=e=>lerArquivos(e.target.files);
+const dr=$("#drop");["dragenter","dragover"].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add("over")}));["dragleave","drop"].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove("over")}));dr.addEventListener("drop",e=>lerArquivos(e.dataTransfer.files));
+$("#addUrl").onclick=()=>{const u=$("#url").value.trim();if(!u)return toast("Cole uma URL");addDoc(u.replace(/^https?:\/\//,""),"URL","Página indexada pelo administrador.");$("#url").value=""};
+// config ao vivo
+$("#cfNome").oninput=e=>{$("#wNome").textContent=e.target.value||"Assistente";$("#wAva").textContent=(e.target.value||"A")[0].toUpperCase()};
+$("#cfCor").oninput=e=>document.documentElement.style.setProperty("--acc",e.target.value);
+// widget
+const msgs=$("#msgs");
+function add(cls,html){const e=document.createElement("div");e.className="m "+cls;e.innerHTML=html;msgs.appendChild(e);msgs.scrollTop=1e9;return e}
+const hora=()=>new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+async function stream(el,txt){el.innerHTML="<span></span>";const sp=el.firstChild;for(let i=0;i<txt.length;i+=2){sp.textContent=txt.slice(0,i+2);msgs.scrollTop=1e9;await new Promise(r=>setTimeout(r,10))}}
+async function perguntar(q){q=q.trim();if(!q)return;add("u",esc(q));nQ++;
+const el=add("b",'<span class="dots"><i></i><i></i><i></i></span>');await new Promise(r=>setTimeout(r,550));
+const r=buscar(q);
+if(!r.length){await stream(el,"Não encontrei essa informação nos documentos da loja, então prefiro não arriscar uma resposta.");
+el.insertAdjacentHTML("beforeend",'<div class="handoff"><button onclick="this.parentNode.innerHTML=\'<span class=hint>Um atendente foi avisado e responde em breve.</span>\'">Falar com um atendente</button></div>');
+const ex=sem.find(s=>norm(s.q)===norm(q));ex?ex.n++:sem.push({q,h:hora(),n:1});convs.push({u:VOCE,q,a:"Não encontrado nos documentos",src:null,h:hora()});render();return}
+nR++;const txt=r.map(x=>x.c.txt).join(" ");await stream(el,txt);
+const docs=[...new Set(r.map(x=>x.c.doc))];const conv={u:VOCE,q,a:txt,src:docs.join(", "),h:hora(),fb:0};convs.push(conv);
+el.insertAdjacentHTML("beforeend",`<div class="cites">${docs.map(d=>`<button class="cite" data-d="${d}">📄 ${d}</button>`).join("")}</div><div class="fb"><button>👍 Ajudou</button><button>👎</button></div>`);
+el.querySelectorAll(".cite").forEach(b=>b.onclick=()=>abrir(b.dataset.d,r.filter(x=>x.c.doc===b.dataset.d).map(x=>x.c.txt),q));
+const [up,dn]=el.querySelectorAll(".fb button");up.onclick=()=>{if(conv.fb)return;conv.fb=1;fbUp++;fbTot++;up.classList.add("on");render()};dn.onclick=()=>{if(conv.fb)return;conv.fb=-1;fbTot++;dn.classList.add("on");render()};render()}
+function abrir(doc,trechos,q){const d=DOCS.find(x=>x.nome===doc);const qt=new Set(exp(toks(q)));let h=esc(d.texto);trechos.forEach(t=>{h=h.replace(esc(t),`<mark>${esc(t)}</mark>`)});
+$("#mTit").textContent=doc;$("#mSub").textContent="Trecho usado na resposta destacado em amarelo";$("#mSrc").innerHTML=h;$("#mod").classList.add("on")}
+add("b","Oi! Eu sou a Lia, assistente da Loja Exemplo 👋\nRespondo com base nos documentos oficiais da loja e sempre mostro de onde tirei a informação. Como posso ajudar?");
+["Qual o prazo para troca?","Tem desconto no Pix?","Quanto demora a entrega no interior?","Como aciono a garantia?","Vocês têm loja física?"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>perguntar(s);$("#sug").appendChild(b)});
+$("#f").onsubmit=e=>{e.preventDefault();perguntar($("#q").value);$("#q").value=""};
+$("#wMin").onclick=()=>{$("#w").classList.add("min");$("#fab").style.display="block"};$("#fab").onclick=()=>{$("#w").classList.remove("min");$("#fab").style.display="none"};
+$("#mod").onclick=e=>{if(e.target.id==="mod")$("#mod").classList.remove("on")};
+indexar();
+</script>
+</body>
+</html>
