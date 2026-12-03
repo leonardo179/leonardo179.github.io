@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell – Water Reminder &amp; Hydration Tracker · Android Template Demo</title>
+<meta name="description" content="Interactive demo of Tidewell, a premium Android water reminder app template built with Kotlin and Jetpack Compose.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+  :root {
+    --ocean-900: #0a2a6b; --ocean-700: #0b57d0; --ocean-400: #1fa2f5; --aqua: #7ed8ff;
+    --ink: #0f1b2d; --muted: #4a5a70; --card: #ffffff; --bg: #f5f8fd; --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(125deg, var(--ocean-900) 0%, var(--ocean-700) 52%, var(--ocean-400) 100%);
+  }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none;
+  }
+  .hero::before { width: 760px; height: 760px; right: -220px; top: -300px; }
+  .hero::after { width: 520px; height: 520px; left: -200px; bottom: -330px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .hero-grid {
+    position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr;
+    gap: 40px; align-items: center; padding: 56px 0 72px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .brand b { font-size: 30px; letter-spacing: -.5px; display: block; }
+  .brand span { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #cfe6ff; }
+  h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -1.2px; margin: 30px 0 16px; }
+  .lead { font-size: 19px; line-height: 1.55; color: #dcecff; max-width: 540px; margin: 0 0 26px; }
+  .checks { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 11px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; }
+  .checks li::before {
+    content: "✓"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--aqua); color: var(--ocean-900);
+    font-weight: 800; font-size: 14px; display: grid; place-items: center; margin-top: 1px;
+  }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px;
+    border-radius: 999px; font-weight: 700; font-size: 17px; text-decoration: none; cursor: pointer; border: 0;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s;
+  }
+  .btn:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+  .btn-buy { background: #fff; color: var(--ocean-700); box-shadow: 0 12px 30px rgba(3,20,60,.35); }
+  .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(3,20,60,.45); }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
+  .btn-ghost:hover { background: rgba(255,255,255,.22); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .chip { font-size: 13px; font-weight: 600; padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); }
+
+  /* Phone mockup */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .phone {
+    position: relative; width: min(330px, 80vw); aspect-ratio: 1080 / 2400; border-radius: 46px; padding: 11px;
+    background: #0c1220; box-shadow: 0 0 0 2px #46597a inset, 0 40px 80px rgba(2,12,40,.55);
+  }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #f5f8fd; }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .28s ease; }
+  .screen img.next { opacity: 0; }
+  .hot {
+    position: absolute; background: transparent; border: 0; cursor: pointer; padding: 0; border-radius: 14px;
+  }
+  .hot:hover { background: rgba(11,87,208,.08); }
+  .hot:focus-visible { outline: 2px solid var(--aqua); }
+  .hint { font-size: 13px; color: #cfe6ff; }
+  .switcher { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 420px; }
+  .switcher button, .theme button {
+    font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 38px;
+  }
+  .switcher button[aria-pressed="true"], .theme button[aria-pressed="true"] { background: #fff; color: var(--ocean-700); border-color: #fff; }
+  .theme { display: inline-flex; gap: 6px; }
+
+  section { padding: 76px 0; }
+  .eyebrow { color: var(--ocean-700); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 13px; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 8px 0 14px; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 680px; line-height: 1.55; margin: 0 0 36px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 24px; box-shadow: 0 1px 0 #e3eaf4, 0 12px 30px rgba(15,27,45,.05);
+  }
+  .card .ic {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #d8e6ff, #c6f1ea);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 15px; }
+  .video-box { border-radius: 26px; overflow: hidden; background: #0a2a6b; box-shadow: 0 30px 60px rgba(10,42,107,.25); }
+  .video-box video { display: block; width: 100%; height: auto; }
+  .gallery { display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 18px; scroll-snap-type: x mandatory; }
+  .gallery img { width: 190px; flex: none; border-radius: 18px; scroll-snap-align: start; box-shadow: 0 10px 24px rgba(15,27,45,.12); cursor: zoom-in; }
+  .tech { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .tech ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.9; }
+  .final {
+    text-align: center; color: #fff; border-radius: 30px; padding: 56px 24px;
+    background: linear-gradient(125deg, var(--ocean-900), var(--ocean-700) 55%, var(--ocean-400));
+  }
+  .final h2 { color: #fff; }
+  .final p { color: #dcecff; font-size: 18px; margin: 0 0 26px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px 0 46px; }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(5,12,28,.82); display: none; align-items: center; justify-content: center; z-index: 10; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-height: 92vh; max-width: 92vw; border-radius: 24px; }
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; padding-top: 36px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .tech { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    section { padding: 54px 0; }
+    .lead { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="brand">
+        <img src="assets/icon.png" alt="Tidewell app icon" width="64" height="64">
+        <div><b>Tidewell</b><span>Android app template</span></div>
+      </div>
+      <h1>Water reminder &amp; hydration tracker, ready to publish.</h1>
+      <p class="lead">A polished, production-grade Android app in 100% Kotlin and Jetpack Compose. Rebrand it, plug in your AdMob ids and ship it to Google Play.</p>
+      <ul class="checks">
+        <li>Animated wave glass, quick-add cups and 8 drink types</li>
+        <li>Smart reminders with a one-tap “+1 cup” notification action</li>
+        <li>Charts, goal calendar, streaks and 12 achievement badges</li>
+        <li>Home-screen widget, dark mode, AdMob + UMP + Play Billing</li>
+      </ul>
+      <div class="cta">
+        <a class="btn btn-buy" href="#">Buy the source code</a>
+        <a class="btn btn-ghost" href="#video">Watch the video</a>
+      </div>
+      <div class="chips" aria-label="Technologies">
+        <span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span><span class="chip">Material 3</span>
+        <span class="chip">MVVM</span><span class="chip">Room</span><span class="chip">DataStore</span><span class="chip">Glance</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <img id="shotA" src="assets/03_today_light.jpg" alt="Tidewell Today screen">
+          <img id="shotB" class="next" src="assets/03_today_light.jpg" alt="" aria-hidden="true">
+          <!-- Clickable areas over the real screenshot (bottom navigation, buttons). -->
+          <div id="hotspots"></div>
+        </div>
+      </div>
+      <div class="theme" role="group" aria-label="Theme">
+        <button type="button" data-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+      <div class="switcher" role="group" aria-label="Screens" id="switcher"></div>
+      <div class="hint">Tap the tabs inside the phone, or pick a screen above.</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="video">
+    <div class="wrap">
+      <div class="eyebrow">See it in action</div>
+      <h2>Recorded on a real Android device</h2>
+      <p class="sub">No mock-ups: every frame below is the actual app running, from logging a drink to switching to dark mode.</p>
+      <div class="video-box">
+        <video src="assets/promo_720p.mp4" poster="assets/03_today_light.jpg" controls muted playsinline preload="metadata" width="1280" height="720"></video>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow">Features</div>
+      <h2>Everything a top hydration app needs</h2>
+      <p class="sub">Every feature works out of the box. No backend, no Firebase account required.</p>
+      <div class="grid">
+        <div class="card"><div class="ic">💧</div><h3>Personal daily goal</h3><p>Five-step onboarding calculates a goal from weight, activity and schedule. Editable any time, in ml or US oz.</p></div>
+        <div class="card"><div class="ic">🥤</div><h3>One-tap logging</h3><p>Four custom cup sizes, custom amounts, 8 drink types with hydration factors, undo and a daily log.</p></div>
+        <div class="card"><div class="ic">🔔</div><h3>Smart reminders</h3><p>Only between wake-up and bedtime, configurable interval, pause when the goal is met, silent mode, “+8 oz” action.</p></div>
+        <div class="card"><div class="ic">📊</div><h3>History &amp; insights</h3><p>Weekly and monthly bar charts drawn in Compose, a goal calendar, daily average, best day and drink mix.</p></div>
+        <div class="card"><div class="ic">🏆</div><h3>Streaks &amp; badges</h3><p>Current and best streak plus 12 achievements with progress bars that keep users coming back.</p></div>
+        <div class="card"><div class="ic">📱</div><h3>Home-screen widget</h3><p>Glance widget with live progress and a “+1 cup” button that logs a drink without opening the app.</p></div>
+        <div class="card"><div class="ic">🌙</div><h3>Light, dark &amp; dynamic</h3><p>Hand-tuned light and dark palettes, optional Material You colors, smooth animations and haptics.</p></div>
+        <div class="card"><div class="ic">💰</div><h3>Monetization ready</h3><p>Adaptive banner, frequency-capped interstitial, Google UMP consent and a “Remove ads” Play Billing purchase.</p></div>
+        <div class="card"><div class="ic">🗂️</div><h3>Backup &amp; export</h3><p>Export history to CSV (opens in Excel / Sheets) and restore it later. Android Auto Backup included.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow">Screenshots</div>
+      <h2>Real captures, light and dark</h2>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap tech">
+      <div class="card">
+        <h3>Clean, modern code</h3>
+        <ul>
+          <li>100% Kotlin, Jetpack Compose, Material 3</li>
+          <li>MVVM with StateFlow, Room, DataStore</li>
+          <li>AlarmManager reminders that survive reboots</li>
+          <li>Glance app widget, splash screen API</li>
+          <li>31 unit tests for goal, streak, reminder and ad logic</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Easy to make it yours</h3>
+        <ul>
+          <li>Change name, colors and icon in minutes</li>
+          <li>All ids centralized and marked TODO</li>
+          <li>English strings.xml, ready for translation</li>
+          <li>minSdk 24 · targetSdk 36 · Gradle KTS + version catalog</li>
+          <li>Step-by-step HTML documentation included</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="final">
+        <h2>Launch your own hydration app this week</h2>
+        <p>Full Kotlin source code, documentation and free updates.</p>
+        <a class="btn btn-buy" href="#">Buy the source code</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Tidewell Android template · Demo page · All screenshots are real captures of the app.</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <img id="lightboxImg" src="assets/03_today_light.jpg" alt="Screenshot preview">
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SHOTS = {
+    welcome:  { light: "01_onboarding_welcome", dark: "01_onboarding_welcome", label: "Onboarding" },
+    goal:     { light: "02_onboarding_daily_goal", dark: "02_onboarding_daily_goal", label: "Daily goal" },
+    today:    { light: "03_today_light", dark: "08_today_dark", label: "Today" },
+    history:  { light: "04_history_week_light", dark: "09_history_dark", label: "History" },
+    calendar: { light: "05_history_calendar_light", dark: "05_history_calendar_light", label: "Calendar" },
+    awards:   { light: "06_awards_light", dark: "11_awards_dark", label: "Awards" },
+    settings: { light: "07_settings_reminders_light", dark: "07_settings_reminders_light", label: "Reminders" },
+    widget:   { light: "10_home_widget", dark: "10_home_widget", label: "Widget" }
+  };
+  // Hotspots in % of the screenshot (x, y, w, h) -> target screen.
+  var NAV = [[0, 90.6, 25, 6.6, "today"], [25, 90.6, 25, 6.6, "history"], [50, 90.6, 25, 6.6, "awards"], [75, 90.6, 25, 6.6, "settings"]];
+  var HOTSPOTS = {
+    welcome: [[5, 89, 90, 7, "goal", "Get started"]],
+    goal: [[5, 89, 90, 7, "today", "Start hydrating"]],
+    history: [[0, 6, 100, 12, "calendar", "Scroll to calendar"]],
+    calendar: [[0, 6, 100, 12, "history", "Back to chart"]],
+    widget: [[13, 20, 32, 23, "today", "Open app"]]
+  };
+  var current = "today", theme = "light";
+  var a = document.getElementById("shotA"), b = document.getElementById("shotB");
+  var hot = document.getElementById("hotspots"), switcher = document.getElementById("switcher");
+
+  function src(key) { return "assets/" + SHOTS[key][theme] + ".jpg"; }
+
+  function render() {
+    var url = src(current);
+    if (a.getAttribute("src") !== url) {
+      b.setAttribute("src", url);
+      b.alt = "Tidewell " + SHOTS[current].label + " screen";
+      b.classList.remove("next");
+      a.classList.add("next");
+      var t = a; a = b; b = t;
+      b.setAttribute("aria-hidden", "true"); a.removeAttribute("aria-hidden");
+    }
+    hot.innerHTML = "";
+    var list = (["welcome", "goal", "widget"].indexOf(current) >= 0 ? [] : NAV.map(function (n) { return n.concat([SHOTS[n[4]].label]); }))
+      .concat(HOTSPOTS[current] || []);
+    list.forEach(function (h) {
+      var el = document.createElement("button");
+      el.type = "button"; el.className = "hot";
+      el.style.left = h[0] + "%"; el.style.top = h[1] + "%"; el.style.width = h[2] + "%"; el.style.height = h[3] + "%";
+      el.setAttribute("aria-label", h[5] || SHOTS[h[4]].label);
+      el.addEventListener("click", function () { go(h[4]); });
+      hot.appendChild(el);
+    });
+    Array.prototype.forEach.call(switcher.children, function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.key === current));
+    });
+  }
+  function go(key) { current = key; render(); }
+
+  Object.keys(SHOTS).forEach(function (key) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = SHOTS[key].label; btn.dataset.key = key;
+    btn.addEventListener("click", function () { go(key); });
+    switcher.appendChild(btn);
+  });
+  document.querySelectorAll(".theme button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      theme = btn.dataset.theme;
+      document.querySelectorAll(".theme button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === btn)); });
+      render();
+    });
+  });
+
+  // Gallery + lightbox
+  var gallery = document.getElementById("gallery"), box = document.getElementById("lightbox"), boxImg = document.getElementById("lightboxImg");
+  ["01_onboarding_welcome", "02_onboarding_daily_goal", "03_today_light", "04_history_week_light", "05_history_calendar_light",
+   "06_awards_light", "07_settings_reminders_light", "08_today_dark", "09_history_dark", "11_awards_dark", "10_home_widget"]
+    .forEach(function (name) {
+      var img = document.createElement("img");
+      img.src = "assets/" + name + ".jpg"; img.loading = "lazy"; img.width = 540; img.height = 1200;
+      img.alt = "Screenshot: " + name.replace(/^\d+_/, "").replace(/_/g, " ");
+      img.tabIndex = 0;
+      var open = function () { boxImg.src = img.src; boxImg.alt = img.alt; box.classList.add("open"); };
+      img.addEventListener("click", open);
+      img.addEventListener("keydown", function (e) { if (e.key === "Enter") open(); });
+      gallery.appendChild(img);
+    });
+  box.addEventListener("click", function () { box.classList.remove("open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("open"); });
+
+  render();
+})();
+</script>
+</body>
+</html>
