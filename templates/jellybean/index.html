@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Jellybean Junction</title>
+  <link rel="icon" href="logo.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #2b1d55; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { background: radial-gradient(circle at 50% 30%, #8f74ff 0%, #5a3fc7 55%, #2b1d55 100%); }
+    #wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 20px 60px rgba(20, 8, 60, .55); border-radius: 18px; overflow: hidden; background: #d6ccff; }
+    #unity-canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(#efeaff, #d6ccff); transition: opacity .4s; }
+    #loader img { width: 72%; max-width: 420px; animation: bob 1.6s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-8px) scale(1.02); } }
+    #bar { width: 60%; height: 18px; margin-top: 28px; border-radius: 12px; background: #fff; box-shadow: inset 0 2px 4px rgba(60, 40, 120, .2); overflow: hidden; }
+    #fill { width: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #ff77c8, #7b5cff); transition: width .2s; }
+    #msg { margin-top: 14px; color: #6f5fb0; font-weight: 700; font-size: 15px; letter-spacing: .5px; }
+    #warn { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: #fff; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loader">
+      <img src="logo.png" alt="">
+      <div id="bar"><div id="fill"></div></div>
+      <div id="msg">Loading...</div>
+    </div>
+  </div>
+  <div id="warn"></div>
+  <script>
+    var wrap = document.getElementById("wrap");
+    var canvas = document.getElementById("unity-canvas");
+    function fit() {
+      var w = window.innerWidth, h = window.innerHeight;
+      var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || w < 600;
+      if (mobile) { wrap.style.width = w + "px"; wrap.style.height = h + "px"; wrap.style.borderRadius = "0"; return; }
+      var hh = h * 0.96, ww = hh * 9 / 16;
+      if (ww > w * 0.96) { ww = w * 0.96; hh = ww * 16 / 9; }
+      wrap.style.width = Math.round(ww) + "px"; wrap.style.height = Math.round(hh) + "px";
+    }
+    window.addEventListener("resize", fit); fit();
+    function warn(msg, type) {
+      if (type === "error") { var d = document.getElementById("warn"); d.textContent = msg; }
+      console[type === "error" ? "error" : "warn"](msg);
+    }
+    var buildUrl = "Build";
+    var config = {
+      dataUrl: buildUrl + "/demo.data.unityweb",
+      frameworkUrl: buildUrl + "/demo.framework.js.unityweb",
+      codeUrl: buildUrl + "/demo.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "YourStudio",
+      productName: "Jellybean Junction",
+      productVersion: "1.0.0",
+      showBanner: warn,
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+    var script = document.createElement("script");
+    script.src = buildUrl + "/demo.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.getElementById("fill").style.width = Math.round(p * 100) + "%";
+      }).then(function (instance) {
+        window.unityInstance = instance;
+        var l = document.getElementById("loader");
+        l.style.opacity = 0;
+        setTimeout(function () { l.style.display = "none"; }, 450);
+      }).catch(function (m) { warn(m, "error"); });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
