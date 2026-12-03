@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrepPath - Interactive demo</title>
+<meta name="description" content="SAT-style and ACT-style test prep Android app - full Java source code.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+:root { --c1:#0F1F5C; --c2:#2F4FCF; --ac:#5EEAD4; --ink:#0f172a; --mut:#475569; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:#f5f6fb; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+.wrap { max-width:1200px; margin:0 auto; padding:0 28px; }
+header.top { position:sticky; top:0; z-index:20; background:rgba(15,18,40,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.08); }
+header.top .wrap { display:flex; align-items:center; gap:14px; height:66px; color:#fff; }
+.brand { display:flex; align-items:center; gap:12px; font-weight:700; font-size:19px; text-decoration:none; }
+.brand img { width:36px; height:36px; border-radius:10px; }
+.top nav { margin-left:auto; display:flex; gap:22px; align-items:center; font-size:15px; }
+.top nav a.lnk { text-decoration:none; opacity:.82; }
+.top nav a.lnk:hover { opacity:1; }
+.btn { display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; padding:13px 24px; font:600 16px/1 inherit; font-family:inherit; text-decoration:none; cursor:pointer; transition:transform .15s, box-shadow .15s, background .15s; }
+.btn:hover { transform:translateY(-1px); }
+.btn.buy { background:var(--ac); color:#06231c; box-shadow:0 10px 28px -10px var(--ac); }
+.btn.ghost { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.28); }
+.btn.sm { padding:10px 18px; font-size:14px; }
+.hero { position:relative; overflow:hidden; color:#fff; background:linear-gradient(120deg,var(--c1) 0%,var(--c2) 100%); margin-top:-66px; padding:66px 0 0; }
+.hero::before { content:""; position:absolute; width:900px; height:900px; right:-200px; top:-120px; background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent); pointer-events:none; }
+.hero::after { content:""; position:absolute; width:700px; height:700px; left:-260px; bottom:-380px; background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 45%,transparent),transparent); pointer-events:none; }
+.hero .wrap { position:relative; z-index:1; display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; padding-top:34px; padding-bottom:60px; }
+.eyebrow { display:inline-block; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); }
+h1 { font-size:clamp(36px,4.3vw,58px); line-height:1.05; margin:18px 0 16px; letter-spacing:-.02em; }
+.lead { font-size:19px; line-height:1.55; opacity:.9; max-width:560px; margin:0 0 26px; }
+.feats { list-style:none; margin:0 0 30px; padding:0; display:grid; gap:14px; }
+.feats li { display:flex; gap:14px; align-items:flex-start; }
+.feats .fi { flex:none; width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.16); position:relative; margin-top:1px; }
+.feats .fi::after { content:""; position:absolute; left:9px; top:5px; width:6px; height:11px; border:solid var(--ac); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+.feats strong { display:block; font-size:16px; }
+.feats span { display:block; font-size:14.5px; opacity:.78; line-height:1.45; margin-top:2px; }
+.ctas { display:flex; gap:12px; flex-wrap:wrap; }
+.stage { display:flex; flex-direction:column; align-items:center; gap:18px; }
+.phone { position:relative; width:min(clamp(270px,25vw,350px), calc((100vh - 270px) * 0.45 + 22px)); padding:11px; border-radius:50px; background:#0d0e14; box-shadow:0 0 0 2px #3c3f4c, 0 40px 80px -24px rgba(0,0,0,.6), 0 18px 40px -20px rgba(0,0,0,.5); }
+.phone::before { content:""; position:absolute; right:-4px; top:150px; width:3px; height:70px; border-radius:2px; background:#3c3f4c; }
+.screen { position:relative; aspect-ratio:1080/2400; border-radius:40px; overflow:hidden; background:#fff; touch-action:pan-x; outline:none; }
+.screen img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:opacity .28s ease, transform .28s ease; user-select:none; -webkit-user-drag:none; }
+.screen img.out { opacity:0; }
+.screen img.up { transform:translateY(18px); }
+.screen img.down { transform:translateY(-18px); }
+.hs { position:absolute; border:0; padding:0; margin:0; background:transparent; cursor:pointer; border-radius:14px; }
+.hs:focus-visible { outline:3px solid var(--ac); outline-offset:-3px; }
+.screen.flash .hs, .screen.show .hs { box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 85%,transparent); background:color-mix(in srgb,var(--ac) 16%,transparent); }
+.screen.flash .hs { animation:pulse 1.3s ease-out 1 forwards; }
+.screen.show.flash .hs { animation:none; }
+@keyframes pulse { 0% { opacity:0; } 25% { opacity:1; } 100% { opacity:0; } }
+.scrollhint { position:absolute; left:50%; bottom:13%; transform:translateX(-50%); background:rgba(15,23,42,.62); color:#fff; font-size:12px; font-weight:600; padding:7px 12px; border-radius:999px; border:0; cursor:pointer; display:none; white-space:nowrap; font-family:inherit; }
+.scrollhint.on { display:block; }
+.ctrl { display:flex; align-items:center; gap:10px; color:#fff; }
+.ctrl .lbl { min-width:200px; text-align:center; font-weight:600; font-size:15px; }
+.ctrl button { width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff; font-size:18px; cursor:pointer; font-family:inherit; }
+.ctrl button:hover { background:rgba(255,255,255,.2); }
+.tip { font-size:13px; color:rgba(255,255,255,.75); text-align:center; max-width:360px; line-height:1.45; }
+.tip label { cursor:pointer; white-space:nowrap; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:520px; }
+.chip { font:600 12.5px/1 inherit; font-family:inherit; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+.chip.on { background:#fff; color:var(--c1); border-color:#fff; }
+section.band { padding:80px 0; }
+.band h2 { font-size:34px; letter-spacing:-.01em; margin:0 0 10px; }
+.band p.sub { color:var(--mut); font-size:17px; margin:0 0 34px; max-width:720px; line-height:1.55; }
+.video { border-radius:22px; overflow:hidden; box-shadow:0 30px 60px -30px rgba(15,23,42,.45); background:#000; aspect-ratio:16/9; }
+.video video { width:100%; height:100%; display:block; }
+.specs { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+.spec { background:#fff; border:1px solid #e5e7f0; border-radius:16px; padding:18px 20px; }
+.spec b { display:block; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--c2); margin-bottom:6px; }
+.spec span { font-size:15.5px; line-height:1.45; }
+.cta-band { background:linear-gradient(120deg,var(--c1),var(--c2)); color:#fff; border-radius:26px; padding:44px; display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.cta-band h3 { margin:0 0 6px; font-size:28px; }
+.cta-band p { margin:0; opacity:.85; }
+footer { padding:30px 0 50px; color:#64748b; font-size:13px; line-height:1.6; }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns:1fr; padding-top:26px; padding-bottom:40px; }
+  .copy, .top nav a.lnk, section.band, footer, .chips { display:none; }
+  .phone { width:min(330px,82vw); }
+  .ctrl .lbl { min-width:150px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="">PrepPath</a>
+  <nav><a class="lnk" href="#video">Video</a><a class="lnk" href="#specs">What's inside</a>
+  <a class="btn buy sm" href="#">Buy the source code</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div class="copy">
+    <span class="eyebrow">Android app template · Java + Material 3</span>
+    <h1>College test prep that works 100% offline</h1>
+    <p class="lead">PrepPath is a ready-to-publish Android app for students preparing for US college admission tests, with 367 original SAT-style and ACT-style practice questions and full explanations.</p>
+    <ul class="feats">
+<li><span class="fi" aria-hidden="true"></span><div><strong>Full-length SAT-style tests</strong><span>Two SAT-style and one ACT-style practice test, all original content.</span></div></li>
+<li><span class="fi" aria-hidden="true"></span><div><strong>Timed sections</strong><span>Countdown per module, question map, flag for review, answer eliminator and calculator.</span></div></li>
+<li><span class="fi" aria-hidden="true"></span><div><strong>Score estimates</strong><span>Unofficial 400-1600 and 1-36 estimates with accuracy by section and skill.</span></div></li>
+<li><span class="fi" aria-hidden="true"></span><div><strong>Explanations</strong><span>Every question explains why the answer is correct, plus the key concept.</span></div></li>
+<li><span class="fi" aria-hidden="true"></span><div><strong>Progress tracking</strong><span>Score trends with goal line, study streak, mistake notebook and topic drills.</span></div></li>
+    </ul>
+    <div class="ctas"><a class="btn buy" href="#">Buy the source code</a><a class="btn ghost" href="#video">&#9654; Watch the video</a></div>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen" id="screen" tabindex="0" aria-label="App demo screen. Use arrow keys to change screens.">
+      <img id="imgA" alt=""><img id="imgB" class="out" alt="">
+      <div id="hot"></div>
+      <button class="scrollhint" id="more" type="button">Scroll for more &#8595;</button>
+    </div></div>
+    <div class="ctrl"><button id="prev" type="button" aria-label="Previous screen">&#8249;</button><div class="lbl" id="lbl" aria-live="polite"></div><button id="next" type="button" aria-label="Next screen">&#8250;</button></div>
+    <div class="tip">Real screenshots of the app. Tap the tabs and buttons inside the phone, or scroll on the screen. <label><input type="checkbox" id="showhs"> Show tap areas</label></div>
+    <div class="chips" id="chips">
+<button class="chip" data-go="home" type="button">Home</button>
+<button class="chip" data-go="sections" type="button">Practice test sections</button>
+<button class="chip" data-go="question" type="button">Timed question</button>
+<button class="chip" data-go="calc" type="button">Scientific calculator</button>
+<button class="chip" data-go="score" type="button">Score report</button>
+<button class="chip" data-go="explain" type="button">Answer explanation</button>
+<button class="chip" data-go="drills" type="button">Topic drills</button>
+<button class="chip" data-go="stats" type="button">Stats &amp; score trends</button>
+<button class="chip" data-go="formula" type="button">Math formula sheet</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="video"><div class="wrap">
+  <h2>See it running</h2>
+  <p class="sub">A 38-second tour recorded from the real app running on Android, with a sample study history.</p>
+  <div class="video"><video controls preload="none" playsinline muted poster="assets/poster.jpg"><source src="assets/promo_720p.mp4" type="video/mp4"></video></div>
+</div></section>
+
+<section class="band" id="specs" style="padding-top:0"><div class="wrap">
+  <h2>What's inside</h2>
+  <p class="sub">Everything you need to rebrand and publish your own test-prep app.</p>
+  <div class="specs">
+<div class="spec"><b>Language</b><span>Java, Android views, Material 3</span></div>
+<div class="spec"><b>Content</b><span>367 original questions in editable JSON + validator script</span></div>
+<div class="spec"><b>Offline</b><span>No server, no login, no backend costs</span></div>
+<div class="spec"><b>Monetization</b><span>AdMob banner and interstitial, test ids in debug</span></div>
+<div class="spec"><b>Study tools</b><span>Scientific calculator, formula sheet, grammar guide, test-day tips</span></div>
+<div class="spec"><b>Reminders</b><span>Daily study reminder notification</span></div>
+<div class="spec"><b>Formats</b><span>US date formats, light and dark theme</span></div>
+<div class="spec"><b>Docs</b><span>Step-by-step documentation for rebranding and adding tests</span></div>
+  </div>
+  <div style="height:40px"></div>
+  <div class="cta-band"><div><h3>Get the full Java source code</h3><p>Rebrand it, add your AdMob ids and publish your own test-prep app.</p></div><a class="btn buy" href="#">Buy the source code</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">Interactive demo built from real screenshots of the app running on an Android emulator with a sample study history. SAT is a trademark registered by the College Board and ACT is a trademark of ACT, Inc.; neither is affiliated with or endorses this app. All questions are original practice items and all scores are unofficial estimates.</div></footer>
+
+<script>
+(function () {
+  "use strict";
+  var D = {"screens": [{"id": "home", "label": "Home", "down": "home2", "hs": [{"r": [40, 850, 1000, 285], "to": "sections"}, {"r": [40, 1745, 1000, 235], "to": "drills"}], "src": "assets/screens/home.webp"}, {"id": "home2", "label": "Home: practice & study tools", "group": "home", "chip": false, "up": "home", "hs": [{"r": [40, 360, 1000, 230], "to": "drills"}, {"r": [40, 830, 1000, 220], "to": "stats"}, {"r": [40, 1160, 1000, 220], "to": "calc"}, {"r": [40, 1380, 1000, 220], "to": "formula"}, {"r": [40, 1600, 1000, 220], "to": "grammar"}], "src": "assets/screens/home2.webp"}, {"id": "sections", "label": "Practice test sections", "hs": [{"r": [0, 140, 150, 135], "to": "back"}, {"r": [40, 1040, 1000, 115], "to": "question"}, {"r": [40, 1720, 1000, 200], "to": "question"}, {"r": [40, 1940, 1000, 200], "to": "question"}], "src": "assets/screens/sections.webp"}, {"id": "question", "label": "Timed question", "hs": [{"r": [0, 140, 150, 135], "to": "back"}, {"r": [940, 290, 125, 120], "to": "map"}, {"r": [960, 145, 120, 130], "to": "calc"}], "src": "assets/screens/question.webp"}, {"id": "map", "label": "Question map", "chip": false, "hs": [{"r": [0, 0, 1080, 1340], "to": "back"}, {"r": [60, 2160, 960, 130], "to": "score"}], "src": "assets/screens/map.webp"}, {"id": "calc", "label": "Scientific calculator", "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/calc.webp"}, {"id": "score", "label": "Score report", "down": "skills", "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/score.webp"}, {"id": "skills", "label": "Score by skill", "group": "score", "chip": false, "up": "score", "hs": [{"r": [0, 140, 150, 135], "to": "back"}, {"r": [60, 1650, 960, 120], "to": "explain"}, {"r": [200, 1940, 680, 90], "to": "home"}], "src": "assets/screens/skills.webp"}, {"id": "explain", "label": "Answer explanation", "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/explain.webp"}, {"id": "drills", "label": "Topic drills", "hs": [{"r": [0, 140, 150, 135], "to": "back"}, {"r": [40, 440, 1000, 170], "to": "drill"}, {"r": [40, 1925, 1000, 175], "to": "drill"}], "src": "assets/screens/drills.webp"}, {"id": "drill", "label": "Drill with instant feedback", "chip": false, "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/drill.webp"}, {"id": "stats", "label": "Stats & score trends", "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/stats.webp"}, {"id": "formula", "label": "Math formula sheet", "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/formula.webp"}, {"id": "grammar", "label": "Grammar guide", "chip": false, "hs": [{"r": [0, 140, 150, 135], "to": "back"}], "src": "assets/screens/grammar.webp"}], "start": "home", "nav": []};
+  var W = 1080, H = 2400;
+  var byId = {}; D.screens.forEach(function (s) { byId[s.id] = s; });
+  var tour = D.screens.filter(function (s) { return s.chip !== false; }).map(function (s) { return s.id; });
+  var scr = document.getElementById("screen"), hot = document.getElementById("hot");
+  var a = document.getElementById("imgA"), b = document.getElementById("imgB");
+  var lbl = document.getElementById("lbl"), more = document.getElementById("more");
+  var cur = null, hist = [], front = a, back = b, flashT = 0, scrolls = 0;
+
+  D.screens.forEach(function (s) { var i = new Image(); i.src = s.src; });
+
+  function hotspots(s) {
+    var list = (s.hs || []).slice();
+    if (s.nav !== false) list = list.concat(D.nav.filter(function (h) { return h.to !== s.id; }));
+    return list;
+  }
+  function render(s) {
+    hot.innerHTML = "";
+    hotspots(s).forEach(function (h) {
+      var t = h.to === "back" ? null : byId[h.to];
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "hs";
+      btn.style.left = (h.r[0] / W * 100) + "%"; btn.style.top = (h.r[1] / H * 100) + "%";
+      btn.style.width = (h.r[2] / W * 100) + "%"; btn.style.height = (h.r[3] / H * 100) + "%";
+      btn.setAttribute("aria-label", h.to === "back" ? "Go back" : "Open " + (t ? t.label : h.to));
+      btn.addEventListener("click", function (e) { e.stopPropagation(); if (h.to === "back") goBack(); else go(h.to); });
+      hot.appendChild(btn);
+    });
+    more.classList.toggle("on", !!s.down && scrolls < 2);
+  }
+  function show(id, dir) {
+    var s = byId[id]; if (!s || id === cur) return;
+    cur = id;
+    back.className = dir === "down" ? "up" : dir === "up" ? "down" : "";
+    back.src = s.src; back.alt = s.label;
+    var swap = function () {
+      back.className = ""; front.className = "out";
+      var t = front; front = back; back = t;
+    };
+    if (back.complete) requestAnimationFrame(function () { requestAnimationFrame(swap); });
+    else back.onload = function () { back.onload = null; swap(); };
+    lbl.textContent = s.label;
+    render(s);
+    document.querySelectorAll(".chip").forEach(function (c) {
+      var g = c.getAttribute("data-go"); var base = byId[id].group || id;
+      c.classList.toggle("on", g === id || g === base);
+    });
+    scr.classList.remove("flash"); void scr.offsetWidth; scr.classList.add("flash");
+    clearTimeout(flashT); flashT = setTimeout(function () { scr.classList.remove("flash"); }, 1400);
+  }
+  function go(id, dir) { if (id === cur) return; if (cur) hist.push(cur); if (hist.length > 50) hist.shift(); show(id, dir); }
+  function goBack() { var p = hist.pop(); show(p || D.start); }
+  function step(k) {
+    var base = byId[cur].group || cur; var i = tour.indexOf(base);
+    if (i < 0) i = 0; i = (i + k + tour.length) % tour.length; go(tour[i]);
+  }
+  function scrollDir(dy) {
+    var s = byId[cur];
+    if (dy > 0 && s.down) { scrolls++; show(s.down, "down"); }
+    else if (dy < 0 && s.up) show(s.up, "up");
+  }
+
+  document.getElementById("prev").addEventListener("click", function () { step(-1); });
+  document.getElementById("next").addEventListener("click", function () { step(1); });
+  more.addEventListener("click", function (e) { e.stopPropagation(); scrollDir(1); });
+  document.querySelectorAll(".chip").forEach(function (c) {
+    c.addEventListener("click", function () { go(c.getAttribute("data-go")); });
+  });
+  document.getElementById("showhs").addEventListener("change", function (e) { scr.classList.toggle("show", e.target.checked); });
+  var wheelLock = 0;
+  scr.addEventListener("wheel", function (e) {
+    var s = byId[cur];
+    if ((e.deltaY > 0 && s.down) || (e.deltaY < 0 && s.up)) {
+      e.preventDefault();
+      var now = Date.now(); if (now - wheelLock < 600) return; wheelLock = now;
+      scrollDir(e.deltaY);
+    }
+  }, { passive: false });
+  var ty = null;
+  scr.addEventListener("touchstart", function (e) { ty = e.touches[0].clientY; }, { passive: true });
+  scr.addEventListener("touchend", function (e) {
+    if (ty === null) return; var dy = ty - e.changedTouches[0].clientY; ty = null;
+    if (Math.abs(dy) > 40) scrollDir(dy);
+  }, { passive: true });
+  scr.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { scrollDir(1); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { scrollDir(-1); e.preventDefault(); }
+    else if (e.key === "Backspace" || e.key === "Escape") { goBack(); e.preventDefault(); }
+  });
+  document.querySelectorAll('a[href="#"]').forEach(function (l) {
+    l.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+  show(D.start);
+})();
+</script>
+</body>
+</html>
