@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperlark – PDF Document Scanner with OCR · Android Template Demo</title>
+<meta name="description" content="Demo of Paperlark, a premium Android document scanner app template built with Kotlin and Jetpack Compose: auto-crop, filters, on-device OCR, searchable and password-protected PDFs, 13 languages.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+  :root { --lark: #d9461f; --lark2: #f2643a; --ink: #1e1b2e; --indigo: #2e3a87; --sage: #1f7a66; --amber: #f2b33d; --muted: #5d5869; --line: #ece4da; --bg: #fbf7f1; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header.hero { position: relative; overflow: hidden; }
+  header.hero::before { content: ""; position: absolute; width: 780px; height: 780px; right: -240px; top: -320px; border-radius: 50%; background: radial-gradient(circle, rgba(242,100,58,.28), rgba(242,100,58,0) 70%); }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding: 56px 0 64px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 10px 26px rgba(201,54,26,.3); }
+  .brand b { font-size: 30px; letter-spacing: -.5px; display: block; }
+  .brand span { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--lark); font-weight: 700; }
+  h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -1.4px; margin: 30px 0 16px; }
+  h1 em { font-style: normal; color: var(--lark); }
+  .lead { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 540px; margin: 0 0 26px; }
+  .checks { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 11px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; }
+  .checks li::before { content: "✓"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--lark); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; margin-top: 1px; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--lark); color: #fff; text-decoration: none; font-weight: 700; padding: 15px 26px; border-radius: 999px; box-shadow: 0 12px 28px rgba(217,70,31,.32); }
+  .cta.ghost { background: #fff; color: var(--ink); box-shadow: none; border: 1px solid var(--line); margin-left: 8px; }
+  .phones { position: relative; height: 620px; }
+  .phone { position: absolute; width: 270px; border-radius: 38px; background: var(--ink); padding: 10px; box-shadow: 0 30px 60px rgba(60,30,10,.28); }
+  .phone img { width: 100%; display: block; border-radius: 29px; }
+  .phone.a { left: 40px; top: 50px; transform: rotate(-6deg); }
+  .phone.b { left: 220px; top: 0; z-index: 2; }
+  section { padding: 64px 0; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.8px; margin: 0 0 10px; text-align: center; }
+  .sub { text-align: center; color: var(--muted); font-size: 18px; margin: 0 auto 36px; max-width: 680px; }
+  video { width: 100%; border-radius: 22px; box-shadow: 0 24px 60px rgba(60,30,10,.2); display: block; background: #000; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: #fff; border-radius: 22px; padding: 24px; border: 1px solid var(--line); }
+  .card .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.55; }
+  .shots { display: flex; gap: 18px; overflow-x: auto; padding: 6px 4px 18px; scroll-snap-type: x mandatory; }
+  .shots figure { margin: 0; flex: none; width: 240px; scroll-snap-align: start; }
+  .shots img { width: 100%; border-radius: 22px; border: 1px solid var(--line); display: block; box-shadow: 0 14px 30px rgba(60,30,10,.12); }
+  .shots figcaption { text-align: center; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .langs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; margin: 0 auto; }
+  .langs span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font-weight: 600; }
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .stack span { background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .final { background: var(--ink); color: #fff; border-radius: 30px; padding: 54px 40px; text-align: center; }
+  .final h2 { color: #fff; }
+  .final p { color: #cfc8dc; font-size: 18px; margin: 0 0 26px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px 0 50px; }
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .phones { height: 520px; max-width: 520px; margin: 0 auto; }
+    .phone { width: 220px; }
+    .phone.b { left: 190px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="brand"><img src="assets/icon.png" alt=""><div><b>Paperlark</b><span>Android app template</span></div></div>
+      <h1>A beautiful <em>document scanner</em>, ready to publish.</h1>
+      <p class="lead">Paperlark scans, cleans and reads paper on the device: auto-crop, five filters, OCR search and searchable, password-protected PDFs. 100% Kotlin and Jetpack Compose, translated into 13 languages.</p>
+      <ul class="checks">
+        <li>ML Kit scanner with edge detection, plus its own detector for imported photos</li>
+        <li>On-device OCR: copy text, search every page, searchable PDFs</li>
+        <li>AES-128 password PDFs, watermark, signatures, ID card mode</li>
+        <li>AdMob + UMP consent + “Remove ads” purchase, all with test ids</li>
+      </ul>
+      <a class="cta" href="#video">Watch the demo</a><a class="cta ghost" href="#screens">Screenshots</a>
+    </div>
+    <div class="phones">
+      <div class="phone a"><img src="assets/04_document.jpg" alt="Document screen"></div>
+      <div class="phone b"><img src="assets/02_home_light.jpg" alt="Home screen"></div>
+    </div>
+  </div>
+</header>
+
+<section id="video">
+  <div class="wrap">
+    <h2>Recorded on a real Android device</h2>
+    <p class="sub">Every second of the video and every screenshot is the actual app, not a mock-up.</p>
+    <video src="../promo_1080p.mp4" controls muted playsinline poster="assets/poster.jpg"></video>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Everything a top scanner app needs</h2>
+    <p class="sub">Polished features users expect, with clean code you can extend.</p>
+    <div class="grid">
+      <div class="card"><div class="ic" style="background:#fde3d8">📄</div><h3>Scan &amp; auto-crop</h3><p>Multi-page camera scanning with edge detection and perspective correction. Re-crop any page with a magnifier loupe.</p></div>
+      <div class="card"><div class="ic" style="background:#e4e6f6">✨</div><h3>Five filters</h3><p>Magic removes shadows and color casts, Lighten whitens paper, adaptive B&amp;W keeps text crisp under uneven light.</p></div>
+      <div class="card"><div class="ic" style="background:#dff0ea">🔎</div><h3>OCR &amp; search</h3><p>Text is recognized on the phone. Search finds any word on any page and shows the matching line.</p></div>
+      <div class="card"><div class="ic" style="background:#fdf0d5">🔒</div><h3>Pro PDF export</h3><p>Searchable PDF, AES-128 password, watermark, three file sizes with an estimate, A4 / Letter / Legal, print.</p></div>
+      <div class="card"><div class="ic" style="background:#efe4f6">✍️</div><h3>Sign &amp; ID card</h3><p>Draw a signature once and place it anywhere. Put both sides of an ID card on one page at real size.</p></div>
+      <div class="card"><div class="ic" style="background:#e3eef8">🗂️</div><h3>Organize</h3><p>Folders, tags, favorites, merge, sort and smart titles like “Invoice · Northwind Supply Co”.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" style="padding-top:0">
+  <div class="wrap">
+    <h2>Real captures, light and dark</h2>
+    <p class="sub">Scroll sideways to see all ten screens.</p>
+    <div class="shots">
+      <figure><img src="assets/01_onboarding.jpg" alt=""><figcaption>Onboarding</figcaption></figure>
+      <figure><img src="assets/02_home_light.jpg" alt=""><figcaption>Home</figcaption></figure>
+      <figure><img src="assets/03_library.jpg" alt=""><figcaption>Library &amp; folders</figcaption></figure>
+      <figure><img src="assets/04_document.jpg" alt=""><figcaption>Document &amp; smart title</figcaption></figure>
+      <figure><img src="assets/05_editor_filters.jpg" alt=""><figcaption>Filters</figcaption></figure>
+      <figure><img src="assets/06_crop.jpg" alt=""><figcaption>Crop with loupe</figcaption></figure>
+      <figure><img src="assets/07_search.jpg" alt=""><figcaption>Search inside documents</figcaption></figure>
+      <figure><img src="assets/08_export.jpg" alt=""><figcaption>Export: PDF, password, size</figcaption></figure>
+      <figure><img src="assets/09_settings_language.jpg" alt=""><figcaption>13 languages</figcaption></figure>
+      <figure><img src="assets/10_document_dark.jpg" alt=""><figcaption>Dark theme</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Speaks 13 languages</h2>
+    <p class="sub">Every screen is translated, with an in-app language picker and Android 13+ per-app language support.</p>
+    <div class="langs"><span>English</span><span>Português (Brasil)</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Italiano</span><span>Русский</span><span>Türkçe</span><span>Bahasa Indonesia</span><span>日本語</span><span>한국어</span><span>简体中文</span><span>हिन्दी</span></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Modern, clean stack</h2>
+    <p class="sub">No backend, no account, no paid API. Documented step by step.</p>
+    <div class="stack"><span>Kotlin 2.2</span><span>Jetpack Compose</span><span>Material 3</span><span>MVVM + StateFlow</span><span>Room</span><span>DataStore</span><span>ML Kit</span><span>AdMob + UMP</span><span>Play Billing 8</span><span>32 unit tests</span><span>minSdk 24 · targetSdk 36</span></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <h2>Launch your own scanner app this week</h2>
+      <p>Rebrand the name, colors and icon, add your AdMob ids and publish. The HTML guide covers every step.</p>
+      <a class="cta" href="#video">See it in action</a>
+    </div>
+  </div>
+</section>
+<footer>Paperlark · Android app template · Kotlin + Jetpack Compose</footer>
+</body>
+</html>
