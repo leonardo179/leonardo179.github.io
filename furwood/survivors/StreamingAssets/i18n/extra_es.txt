@@ -244,3 +244,11 @@ Sobrevivência
 Supervivencia
 Enter: jogar de novo
 Enter: jugar de nuevo
+Bônus do dia: 1ª partida com XP em dobro!
+Bono diario: ¡la 1.ª partida del día da XP doble!
+Volte amanhã: 1ª partida do dia vale XP em dobro
+Vuelve mañana: la 1.ª partida del día da XP doble
+Relíquias ligadas: {0} de {1}   (mínimo {2})
+Reliquias activas: {0} de {1}   (mínimo {2})
+LOJA DE RELÍQUIAS
+TIENDA DE RELIQUIAS

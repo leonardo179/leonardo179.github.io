@@ -244,3 +244,11 @@ Sobrevivência
 Survival
 Enter: jogar de novo
 Enter: play again
+Bônus do dia: 1ª partida com XP em dobro!
+Daily bonus: first run of the day earns double XP!
+Volte amanhã: 1ª partida do dia vale XP em dobro
+Come back tomorrow: your first run of the day earns double XP
+Relíquias ligadas: {0} de {1}   (mínimo {2})
+Relics on: {0} of {1}   (minimum {2})
+LOJA DE RELÍQUIAS
+RELIC SHOP
